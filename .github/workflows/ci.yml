@@ -1,0 +1,31 @@
+name: TaskFlow CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  test-and-validate:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v4
+
+    - name: Check if index.html exists
+      run: |
+        if [ ! -f index.html ]; then
+          echo "Ошибка: Файл index.html не найден!"
+          exit 1
+        fi
+
+    - name: Validate HTML Structure
+      run: |
+        grep -q "<html" index.html && grep -q "</html>" index.html
+        if [ $? -ne 0 ]; then
+          echo "Ошибка: Нарушена структура HTML!"
+          exit 1
+        fi
+        echo "HTML-структура успешно прошла валидацию."
